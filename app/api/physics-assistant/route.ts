@@ -50,7 +50,7 @@ Answer the user's question based on the above context and your physics knowledge
         const text = response.text();
 
         return NextResponse.json({ reply: text });
-    } catch (error: any) {
+    } catch (error) {
         console.error("Gemini API Error:", error);
         return NextResponse.json({ error: "Failed to fetch response from AI" }, { status: 500 });
     }

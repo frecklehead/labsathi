@@ -13,7 +13,7 @@ interface CircuitItemProps {
     item: PhysicsItem;
     onPositionChange: (id: string, x: number, y: number) => void;
     onDelete: (id: string) => void;
-    onPropertyChange: (id: string, property: string, value: any) => void;
+    onPropertyChange: (id: string, property: string, value: number) => void;
 }
 
 export default function CircuitItem({

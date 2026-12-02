@@ -39,7 +39,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     }
 ];
 
-export const DEFAULT_PROPS: { [key: string]: any } = {
+export const DEFAULT_PROPS: Record<string, Record<string, number>> = {
     battery: { voltage: 5 },
     resistor: { resistance: 10 },
     ammeter: { current: 0, internalResistance: 0.01 },

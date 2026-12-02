@@ -13,7 +13,7 @@ interface WorkbenchProps {
     onDrop: (e: React.DragEvent) => void;
     onPositionChange: (id: string, x: number, y: number) => void;
     onDelete: (id: string) => void;
-    onPropertyChange: (id: string, property: string, value: any) => void;
+    onPropertyChange: (id: string, property: string, value: number) => void;
     onTerminalClick: (itemId: string, name: string) => void;
     onDeleteWire: (wireId: string) => void;
 }

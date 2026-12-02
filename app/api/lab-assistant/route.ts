@@ -85,10 +85,11 @@ export async function POST(request: NextRequest) {
             mistakes: result.detectedIssues.filter(i => i.type === 'error').map(i => i.message)
         });
 
-    } catch (error: any) {
+    } catch (error) {
         console.error('Lab assistant error:', error);
+        const message = error instanceof Error ? error.message : String(error);
         return NextResponse.json(
-            { error: `Failed to process lab data: ${error.message}` },
+            { error: `Failed to process lab data: ${message}` },
             { status: 500 }
         );
     }

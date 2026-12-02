@@ -14,8 +14,8 @@ interface LabIssue {
 
 interface VirtualLabAgentProps {
     currentStep: number;
-    studentActions: any[];
-    conversationHistory: any[];
+    studentActions: Array<{ step?: number; action: string; value?: number; unit?: string }>;
+    conversationHistory: unknown[];
     studentLevel?: 'beginner' | 'intermediate' | 'advanced';
     onSendMessage: (msg: string) => void;
     isLoading?: boolean;
@@ -142,7 +142,7 @@ const VirtualLabAgent = ({
                                 <div>
                                     <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Adaptive Insight</h4>
                                     <p className="text-[11px] text-slate-300 leading-relaxed font-medium italic">
-                                        "{prediction || currentIssue?.suggestion}"
+                                        &quot;{prediction || currentIssue?.suggestion}&quot;
                                     </p>
                                 </div>
                             </div>

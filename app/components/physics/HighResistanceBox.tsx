@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 
 // Standard Physics Lab Resistance Box Values
 const PLUG_DATA = [
@@ -15,24 +15,18 @@ export function HighResistanceBox({
     resistance?: number;
     onResistanceChange?: (v: number) => void
 }) {
-    const [pulledKeys, setPulledKeys] = useState<Set<string>>(new Set());
-
-    // Effect to initialize pulled keys from resistance prop on mount or prop change
-    // This allows it to work as a controlled component
-    useEffect(() => {
-        const newPulled = new Set<string>();
+    // Which plugs are pulled is a pure function of the resistance prop; clicks
+    // notify the parent, which updates that prop. No local state is needed.
+    const pulledKeys = React.useMemo(() => {
+        const next = new Set<string>();
         let remaining = resistance;
-
-        // Greedy approach to match the resistance with available plugs
-        // We iterate through PLUG_DATA from largest to smallest
-        PLUG_DATA.forEach(plug => {
+        PLUG_DATA.forEach((plug) => {
             if (remaining >= plug.value) {
-                newPulled.add(plug.id);
+                next.add(plug.id);
                 remaining -= plug.value;
             }
         });
-
-        setPulledKeys(newPulled);
+        return next;
     }, [resistance]);
 
     // Calculate total resistance from current state (for user interaction)

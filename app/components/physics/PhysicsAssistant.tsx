@@ -15,8 +15,8 @@ interface Message {
 
 interface PhysicsAssistantProps {
     currentStep?: number;
-    workbenchItems?: Array<{ type: string; id: string; x: number; y: number; props: any }>;
-    wires?: Array<any>;
+    workbenchItems?: Array<{ type: string; id: string; x: number; y: number; props: Record<string, number> }>;
+    wires?: Array<{ id: string; from: { itemId: string; terminal: string }; to: { itemId: string; terminal: string } }>;
     circuitRisks?: string[];
     experimentData?: {
         vSource: number;

@@ -25,8 +25,12 @@ const CHEMICALS = [
 
 export function VolumetricFlask({ fill = 0, color = "bg-blue-200/50", className = "", label, onAddContent, currentStep = 0, containerState }: VolumetricFlaskProps) {
     const [showMenu, setShowMenu] = useState(false);
-    const [selectedChem, setSelectedChem] = useState(CHEMICALS[0]);
-    const [amount, setAmount] = useState(50); // mL
+    // A manual choice overrides the guide recommendation until the step changes.
+    const [override, setOverride] = useState<{
+        step: number;
+        chem: typeof CHEMICALS[number];
+        amount: number;
+    } | null>(null);
     const menuRef = useRef<HTMLDivElement>(null);
 
     // Determine recommended chemical based on current step
@@ -37,17 +41,13 @@ export function VolumetricFlask({ fill = 0, color = "bg-blue-200/50", className 
     };
 
     const recommendation = getRecommendation();
-
-    // Auto-select recommended chemical when step changes
-    useEffect(() => {
-        if (recommendation) {
-            const chem = CHEMICALS.find(c => c.name === recommendation.chem);
-            if (chem) {
-                setSelectedChem(chem);
-                setAmount(recommendation.amount);
-            }
-        }
-    }, [recommendation?.chem, recommendation?.amount]);
+    const recommendedChem = recommendation
+        ? CHEMICALS.find(c => c.name === recommendation.chem) || CHEMICALS[0]
+        : CHEMICALS[0];
+    const recommendedAmount = recommendation?.amount ?? 50;
+    const activeOverride = override?.step === currentStep ? override : null;
+    const selectedChem = activeOverride?.chem ?? recommendedChem;
+    const amount = activeOverride?.amount ?? recommendedAmount;
 
     // Close menu when clicking outside
     useEffect(() => {
@@ -129,7 +129,7 @@ export function VolumetricFlask({ fill = 0, color = "bg-blue-200/50", className 
                             <select
                                 className="w-full bg-gray-900 border border-gray-700 text-xs rounded p-1 text-gray-300 outline-none focus:border-blue-500"
                                 value={selectedChem.name}
-                                onChange={(e) => setSelectedChem(CHEMICALS.find(c => c.name === e.target.value) || CHEMICALS[0])}
+                                onChange={(e) => setOverride({ step: currentStep, chem: CHEMICALS.find(c => c.name === e.target.value) || CHEMICALS[0], amount })}
                             >
                                 {CHEMICALS.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
                             </select>
@@ -141,7 +141,7 @@ export function VolumetricFlask({ fill = 0, color = "bg-blue-200/50", className 
                                 type="number"
                                 className="w-full bg-gray-900 border border-gray-700 text-xs rounded p-1 text-gray-300 outline-none focus:border-blue-500"
                                 value={amount}
-                                onChange={(e) => setAmount(Number(e.target.value))}
+                                onChange={(e) => setOverride({ step: currentStep, chem: selectedChem, amount: Number(e.target.value) })}
                                 min="1"
                                 max="250"
                             />

@@ -3,7 +3,7 @@ export interface PhysicsItem {
     type: string;
     x: number;
     y: number;
-    props: { [key: string]: any };
+    props: Record<string, number>;
 }
 
 export interface Wire {

@@ -57,7 +57,7 @@ export function AIInstructor({ messages, onSendMessage, isLoading = false }: AII
                 {messages.length === 0 && (
                     <div className="text-center mt-10 opacity-50">
                         <Bot size={32} className="mx-auto text-gray-600 mb-2" />
-                        <p className="text-xs text-gray-500">I'm watching your experiment.<br />I'll let you know if I see any issues.</p>
+                        <p className="text-xs text-gray-500">I&apos;m watching your experiment.<br />I&apos;ll let you know if I see any issues.</p>
                     </div>
                 )}
 

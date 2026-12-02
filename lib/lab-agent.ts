@@ -1,5 +1,6 @@
 import { StateGraph, END, Annotation } from "@langchain/langgraph";
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import type { BaseMessageLike } from "@langchain/core/messages";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { PromptTemplate } from "@langchain/core/prompts";
 import { StringOutputParser } from "@langchain/core/output_parsers";
@@ -45,13 +46,13 @@ export const LabAgentStateAnnotation = Annotation.Root({
     correctProcedure: Annotation<ProcedureStep[]>(),
     detectedIssues: Annotation<LabIssue[]>(),
     studentQuestion: Annotation<string | undefined>(),
-    conversationHistory: Annotation<any[]>(),
+    conversationHistory: Annotation<BaseMessageLike[]>(),
     studentLevel: Annotation<'beginner' | 'intermediate' | 'advanced'>(),
     strugglingConcepts: Annotation<string[]>(),
     predictedOutcome: Annotation<string | undefined>(),
-    calculationHelp: Annotation<any | undefined>(),
+    calculationHelp: Annotation<Record<string, unknown> | undefined>(),
     agentResponse: Annotation<string | undefined>(),
-    visualFeedback: Annotation<any | undefined>(),
+    visualFeedback: Annotation<Record<string, unknown> | undefined>(),
 });
 
 export type LabAgentState = typeof LabAgentStateAnnotation.State;
@@ -292,7 +293,7 @@ export async function runLabAgent(input: {
     correctProcedure: ProcedureStep[];
     studentQuestion?: string;
     studentLevel?: 'beginner' | 'intermediate' | 'advanced';
-    conversationHistory?: any[];
+    conversationHistory?: BaseMessageLike[];
 }) {
     const initialState = {
         experimentId: input.experimentId,

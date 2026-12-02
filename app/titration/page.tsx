@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Sidebar } from "./components/Sidebar";
 import { Workbench } from "./components/Workbench";
 import { AIInstructor } from "../components/ai/Allinstructor";
@@ -8,13 +8,18 @@ import { ResultsCard } from "./components/ResultsCard";
 import { LabItem, ContainerState } from "./types";
 import { GUIDE_STEPS } from "./constants";
 
+interface ChatMessage {
+    role: "user" | "model";
+    content: string;
+}
+
 export default function TitrationLab() {
     const [currentStepIndex, setCurrentStepIndex] = useState(0);
     const [completedStepIds, setCompletedStepIds] = useState<number[]>([]);
     // AI State
     const [agentData, setAgentData] = useState<{
         response: string | null;
-        issues: any[];
+        issues: unknown[];
         prediction?: string;
         studentLevel: 'beginner' | 'intermediate' | 'advanced';
     }>({
@@ -22,7 +27,7 @@ export default function TitrationLab() {
         issues: [],
         studentLevel: 'intermediate'
     });
-    const [messages, setMessages] = useState<any[]>([]);
+    const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [lastErrorTime, setLastErrorTime] = useState(0);
 
@@ -41,21 +46,23 @@ export default function TitrationLab() {
         timestamp: Date;
     } | null>(null);
     const [buretteInitialReading, setBuretteInitialReading] = useState<number>(0);
+    const nextItemId = useRef(0);
 
     // Check step progress
     useEffect(() => {
         const currentStep = GUIDE_STEPS[currentStepIndex];
         if (!currentStep) return;
+        if (!currentStep.check(workbenchItems)) return;
+        if (completedStepIds.includes(currentStep.id)) return;
 
-        if (currentStep.check(workbenchItems)) {
-            if (!completedStepIds.includes(currentStep.id)) {
-                setCompletedStepIds(prev => [...prev, currentStep.id]);
-                // Auto-advance after short delay for better UX
-                if (currentStepIndex < GUIDE_STEPS.length - 1) {
-                    setTimeout(() => setCurrentStepIndex(prev => prev + 1), 1000);
-                }
+        const timer = setTimeout(() => {
+            setCompletedStepIds(prev => [...prev, currentStep.id]);
+            // Auto-advance after short delay for better UX
+            if (currentStepIndex < GUIDE_STEPS.length - 1) {
+                setTimeout(() => setCurrentStepIndex(prev => prev + 1), 1000);
             }
-        }
+        }, 0);
+        return () => clearTimeout(timer);
     }, [workbenchItems, currentStepIndex, completedStepIds]);
 
     // End Point Detection
@@ -80,19 +87,22 @@ export default function TitrationLab() {
             const buretteFinal = 100 - (burette.props.fill ?? 100);
             const volumeUsed = buretteFinal - buretteInitialReading;
 
-            setEndPointData({
-                detected: true,
-                buretteInitial: buretteInitialReading,
-                buretteFinal: buretteFinal,
-                volumeUsed: volumeUsed,
-                flaskVolume: totalVolume,
-                timestamp: new Date()
-            });
+            const timer = setTimeout(() => {
+                setEndPointData({
+                    detected: true,
+                    buretteInitial: buretteInitialReading,
+                    buretteFinal: buretteFinal,
+                    volumeUsed: volumeUsed,
+                    flaskVolume: totalVolume,
+                    timestamp: new Date()
+                });
 
-            // Auto-complete step 9
-            if (currentStepIndex === 8 && !completedStepIds.includes(9)) {
-                setCompletedStepIds(prev => [...prev, 9]);
-            }
+                // Auto-complete step 9
+                if (currentStepIndex === 8 && !completedStepIds.includes(9)) {
+                    setCompletedStepIds(prev => [...prev, 9]);
+                }
+            }, 0);
+            return () => clearTimeout(timer);
         }
     }, [workbenchItems, endPointData, buretteInitialReading, currentStepIndex, completedStepIds]);
 
@@ -100,7 +110,10 @@ export default function TitrationLab() {
     useEffect(() => {
         const burette = workbenchItems.find(i => i.type === 'burette' && i.snappedToId?.startsWith('holder-'));
         if (burette && (burette.props.fill ?? 0) > 90 && buretteInitialReading === 0) {
-            setBuretteInitialReading(100 - (burette.props.fill ?? 100));
+            const timer = setTimeout(() => {
+                setBuretteInitialReading(100 - (burette.props.fill ?? 100));
+            }, 0);
+            return () => clearTimeout(timer);
         }
     }, [workbenchItems, buretteInitialReading]);
 
@@ -152,7 +165,8 @@ export default function TitrationLab() {
     // Trigger AI analysis when actions change
     useEffect(() => {
         if (studentActions.length > 0) {
-            askAI();
+            const timer = setTimeout(() => { void askAI(); }, 0);
+            return () => clearTimeout(timer);
         }
     }, [studentActions]);
 
@@ -168,7 +182,7 @@ export default function TitrationLab() {
 
             if (data.id.startsWith('template-')) {
                 const newItem: LabItem = {
-                    id: `item-${Date.now()}`,
+                    id: `item-${nextItemId.current++}`,
                     type: data.type,
                     x,
                     y,

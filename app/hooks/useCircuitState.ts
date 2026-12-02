@@ -35,7 +35,7 @@ export function useCircuitState() {
         ));
     }, []);
 
-    const updateItemProperty = useCallback((id: string, property: string, value: any) => {
+    const updateItemProperty = useCallback((id: string, property: string, value: number) => {
         setWorkbenchItems(items =>
             items.map(item =>
                 item.id === id ? { ...item, props: { ...item.props, [property]: value } } : item

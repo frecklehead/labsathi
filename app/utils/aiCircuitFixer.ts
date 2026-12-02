@@ -96,8 +96,8 @@ export function fixVoltmeterConnection(
         ];
     }
 
-    // CASE 2: Only Galvanometer (no resistance box yet)
-    if (galvanometer) {
+    // CASE 2: Only Galvanometer (no resistance box or rheostat yet)
+    if (galvanometer && !rheostat) {
         return [
             ...baseWires,
             {
